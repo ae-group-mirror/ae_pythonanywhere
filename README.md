@@ -1,16 +1,16 @@
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae v0.3.110 -->
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.namespace_root_tpls v0.3.33 -->
-# pythonanywhere 0.3.11
+# pythonanywhere 0.4.11
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_pythonanywhere/develop?logo=python)](
     https://gitlab.com/ae-group/ae_pythonanywhere)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_pythonanywhere/release0.3.11?logo=python)](
-    https://gitlab.com/ae-group/ae_pythonanywhere/-/tree/release0.3.11)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_pythonanywhere/release0.4.11?logo=python)](
+    https://gitlab.com/ae-group/ae_pythonanywhere/-/tree/release0.4.11)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_pythonanywhere)](
     https://pypi.org/project/ae-pythonanywhere/#history)
 
->ae namespace module portion pythonanywhere: PythonAnywhere Web API Client.
+>ae namespace /home/andi/src/ae_pythonanywhere portion pythonanywhere: .
 
 [![Coverage](https://ae-group.gitlab.io/ae_pythonanywhere/coverage.svg)](
     https://ae-group.gitlab.io/ae_pythonanywhere/coverage/index.html)
