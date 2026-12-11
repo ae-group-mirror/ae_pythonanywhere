@@ -1,79 +1,8 @@
 """
-PythonAnywhere Web API Client
+PythonAnywhere Web Client API
 =============================
 
-this portion provides the class :class:`PythonanywhereApi`. an instance of this class are used as a
-client to interact with the PythonAnywhere web server API, which gives you access on web servers like
-``www.pythonanywhere.com`` and ``eu.pythonanywhere.com``, for managing and inspecting deployed project files.
-
-initialize an API client with connection details for a specific project passed as arguments to the class
-constructor::
-
-    * the :paramref:`~PythonanywhereApi.web_domain` argument expects the used remote web host domain address
-      (e.g., ``eu.pythonanywhere.com``).
-    * the remote connection username in the :paramref:`~PythonanywhereApi.web_user` argument, and
-    * the personal user credential token string in :paramref:`~PythonanywhereApi.web_token`.
-    * the :paramref:`~PythonanywhereApi.project_name` argument gets the name of the web project package,
-      which is also used as the sub-folder name, situated underneath of the remote users home directory.
-
-the :meth:`~PythonanywhereApi.find_project_files` method of a client instance searches for files within
-the deployed project directory. this method is designed to overcome the PythonAnywhere API limit of 1000
-files per request by recursively calling the API on subdirectories. it returns a :class:`set` of
-file paths relative to the project root, or `None` if an error occurred.
-
-
-usage examples
---------------
-
-the following examples demonstrate key functionality, including how to initialize
-the :class:`PythonanywhereApi` and list deployed files/folders, excluding common
-temporary directories::
-
-    from ae.paths import Collector
-    from ae.pythonanywhere import PythonanywhereApi
-
-    # 1. initialize the API client
-    WEB_DOMAIN = 'www.pythonanywhere.com'
-    WEB_USER = 'YourUsername'
-    WEB_TOKEN = 'your-secret-token'
-    PROJECT_NAME = 'your_django_project'
-    api = PythonanywhereApi(WEB_DOMAIN, WEB_USER, WEB_TOKEN, PROJECT_NAME)
-
-    # 2. declare a function to skip e.g. hidden files/folders or common cache, venv and temp files
-    def skip_temp_files(path: str) -> bool:
-        if path.startswith(('.', '/.')):  # skips hidden files and folders
-            return True
-        if '__pycache__' in path or '.venv' in path:
-            return True
-        return False
-
-    # 3. find all project files, excluding temp directories
-    all_files = api.find_project_files(path_mask="**/*", skip_file_path=skip_temp_files)
-
-    if api.error_message:
-        print(f"Error fetching files: {api.error_message}")
-    elif all_files:
-        print(f"Found {len(all_files)} files:")
-        print(sorted(list(all_files)))
-    else:
-        print("No files found or project directory is empty.")
-
-
-more useful methods
--------------------
-
-the most useful methods of the :class:`PythonanywhereAPI` class are (check the source code for more):~
-
-* :meth:`~PythonanywhereAPI.deployed_file_content`: determine the file content of a file, deployed to the web server.
-* :meth:`~PythonanywhereAPI.deploy_file`: add or update a project file to the web server.
-* :meth:`~PythonanywhereAPI.delete_file_or_folder`: delete a file or folder on the web server.
-
-..hint::
-    PythonAnywhere File Storage API documents: <https://help.pythonanywhere.com/pages/API/>
-
-.. hint::
-    a similar package can be found at <https://gitlab.com/texperience/pythonanywhereapiclient>
-
+see section :ref:`web server hosting and maintenance` for more infos and examples.
 """
 import time
 
@@ -89,7 +18,7 @@ from ae.app_log import ErrorMsgMixin                                            
 from ae.paths import Collector, CollYieldItems, SearcherRetType, coll_items                 # type: ignore
 
 
-__version__ = '0.3.11'
+__version__ = '0.4.11'
 
 
 class PythonanywhereApi(ErrorMsgMixin):    # pylint: disable=too-many-instance-attributes
@@ -146,9 +75,10 @@ class PythonanywhereApi(ErrorMsgMixin):    # pylint: disable=too-many-instance-a
 
         response = self._request(url_path, f"fetching files in folder {folder_path}")
         if not self.error_message:
-            # noinspection PyUnnecessaryCast
+            # noinspection unnecessary-cast
             found_file_infos = cast(dict[str, dict[str, Any]] | None, self._from_json(response))
             if found_file_infos is not None:        # == not self.error_message:
+                assert isinstance(found_file_infos, dict), f"folder items type mismatch; {found_file_infos=}"
                 return [{'file_path': os_path_join(folder_path, _name), 'type': _info['type']}
                         for _name, _info in found_file_infos.items()]
 
@@ -240,7 +170,6 @@ class PythonanywhereApi(ErrorMsgMixin):    # pylint: disable=too-many-instance-a
         if not self.error_message:
             consoles = self._from_json(response)
             if consoles:
-                # noinspection PyUnnecessaryCast
                 return cast(list[dict[str, Any]], consoles)
         return []
 
@@ -250,10 +179,6 @@ class PythonanywhereApi(ErrorMsgMixin):    # pylint: disable=too-many-instance-a
         :param con_id:          console id.
         :param command:         command to execute.
         :return:                console output.
-
-        .. note:
-            unfortunately the consoles send_input endpoint is not working without a user interaction in a browser;
-            post method error 412: "Console not yet started. please load it (or its iframe) in a browser first".
         """
         self._request(f"{self.consoles_url_part}{con_id}/send_input/", f"exec console command '{command}'",
                       method=requests.post, data={'input': command})
@@ -261,9 +186,8 @@ class PythonanywhereApi(ErrorMsgMixin):    # pylint: disable=too-many-instance-a
             response = self._request(f"{self.consoles_url_part}{con_id}/get_latest_output/", "get output of command")
             if not self.error_message:
                 output = self._from_json(response)
-                if isinstance(output, dict) and 'output' in output and isinstance(output['output'], str):
-                    # noinspection PyTypeChecker
-                    return output['output']
+                if isinstance(output, dict) and isinstance(out_str := output.get('output'), str):
+                    return out_str
         return ""
 
     def deployed_code_files(self, path_masks: Iterable[str], skip_file_path: Callable[[str], bool] = lambda _: False
@@ -371,11 +295,6 @@ class PythonanywhereApi(ErrorMsgMixin):    # pylint: disable=too-many-instance-a
                            collector: Collector | None = None,
                            ) -> set[str] | None:
         """ determine the server files matching the glob pattern provided in :paramref:`~find_project_files.path_mask`.
-
-        not using the files tree api endpoints/function (files/tree/?path=/home/{self.web_user}/{project_name})
-        because their response is limited to 1000 files
-        (see https://help.pythonanywhere.com/pages/API#apiv0userusernamefilestreepathpath) and e.g. kairos has more
-        than 5300 files in its package folder (mainly for django filer and the static files).
 
         :param path_mask:       file mask including relative path to the package project root to be searched.
                                 passing an empty string (the default) returns all files in the package root directory.

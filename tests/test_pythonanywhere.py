@@ -39,13 +39,13 @@ sub_file_name = '.sub_file_name.z'
 sub_file_path = f'{sub_dir_path}/{sub_file_name}'
 mig_file_name = 'mig_fil.wxy'
 mig_file_path = f'{sub_dir_path}/migrations/{mig_file_name}'
-mig_pkg_paths = {sub_file_path, os_path_join(sub_dir_path, '__init__' + '.py')}
+mig_pkg_paths: set[str] = {sub_file_path, os_path_join(sub_dir_path, '__init__' + '.py')}
 pkg2_static_file = f'{pkg2_name}/static/a2.b'
 
 static_ini_file = 'static/initial.ttt'
 static_file_paths = {static_ini_file, pkg0_static_file, pkg2_static_file}
 
-all_pkg_paths = {pkg0_ini_path, pkg1_file_path} | mig_pkg_paths
+all_pkg_paths: set[str] = {pkg0_ini_path, pkg1_file_path} | mig_pkg_paths
 
 skipped_web_paths = {f'{'__pycache__'}/x.y', f'{pkg1_name}/{'__pycache__'}/y.Z',
                      mig_file_path,
@@ -59,7 +59,7 @@ all_file_paths = all_pkg_paths | skipped_web_paths | skipped_lean_paths | static
 
 
 def test_pythonanywhere_declarations():
-    """ test the module declarations (also for having at least one test case running on gitlab ci). """
+    """ test the module declarations (also for having at least one test case running on GitLab ci). """
     assert PythonanywhereApi
 
     assert norm_name(TST_PROJECT_NAME) == TST_PROJECT_NAME
@@ -112,7 +112,7 @@ class TestPythonanywhereApi:
             assert not api_obj.error_message
 
     def test__from_json_err(self, api_obj):
-        assert api_obj._from_json(Mock(json=lambda: 1 / 0, content='err-content')) is None
+        assert api_obj._from_json(Mock(json=lambda: 1 / (0 - 0), content='err-content')) is None
         assert 'err-content' in api_obj.error_message
 
     def test__request(self, api_obj):
