@@ -1,5 +1,5 @@
-# THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.project_tpls v0.4.109
-""" setup of ae namespace /home/andi/src/ae_pythonanywhere portion pythonanywhere: . """
+# THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.project_tpls v0.4.110
+""" setup of ae namespace module portion pythonanywhere: PythonAnywhere Web Client API. """
 import pathlib
 import sys
 from typing import Any
@@ -21,7 +21,7 @@ setup_kwargs: dict[str, Any] = {
         'Topic :: Software Development :: Libraries :: Python Modules',
         'Typing :: Typed',
     ],
-    'description': 'ae namespace /home/andi/src/ae_pythonanywhere portion pythonanywhere: ',
+    'description': 'ae namespace module portion pythonanywhere: PythonAnywhere Web Client API',
     'extras_require': {
         'dev': [
             'ae_ae',
@@ -79,7 +79,7 @@ setup_kwargs: dict[str, Any] = {
     },
     'python_requires': '>=3.12',
     'url': 'https://gitlab.com/ae-group/ae_pythonanywhere',
-    'version': '0.4.11',
+    'version': '0.4.12',
     'zip_safe': True,
 }
 
